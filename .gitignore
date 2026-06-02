@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# GATEKEEPER generated output
+gatekeeper-reports/
+*.sarif
+!fixtures/*.json
+# keep an intentionally committed baseline if you add one:
+!baseline.sarif
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

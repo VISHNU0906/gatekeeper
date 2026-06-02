@@ -1,0 +1,42 @@
+[
+  {
+    "Description": "Identified a pattern that may indicate AWS secret access key, posing a risk of unauthorized access to cloud resources.",
+    "StartLine": 20,
+    "EndLine": 20,
+    "StartColumn": 25,
+    "EndColumn": 64,
+    "Match": "AWS_SECRET_ACCESS_KEY = \"AKIAIOSFODNN7EXAMPLEKEYAKIAIOSFODNN7EXAMPLE\"",
+    "Secret": "AKIAIOSFODNN7EXAMPLEKEYAKIAIOSFODNN7EXAMPLE",
+    "File": "sample-vulnerable/app.py",
+    "SymlinkFile": "",
+    "Commit": "",
+    "Entropy": 4.31,
+    "Author": "",
+    "Email": "",
+    "Date": "",
+    "Message": "",
+    "Tags": [],
+    "RuleID": "aws-access-token",
+    "Fingerprint": "sample-vulnerable/app.py:aws-access-token:20"
+  },
+  {
+    "Description": "Detected a GitHub Personal Access Token, which could compromise repositories and CI/CD pipelines.",
+    "StartLine": 6,
+    "EndLine": 6,
+    "StartColumn": 18,
+    "EndColumn": 62,
+    "Match": "API_TOKEN=\"ghp_examplehardcodedtokenABCDEFGHIJKLMNOP1234\"",
+    "Secret": "ghp_examplehardcodedtokenABCDEFGHIJKLMNOP1234",
+    "File": "sample-vulnerable/Dockerfile",
+    "SymlinkFile": "",
+    "Commit": "",
+    "Entropy": 4.02,
+    "Author": "",
+    "Email": "",
+    "Date": "",
+    "Message": "",
+    "Tags": [],
+    "RuleID": "github-pat",
+    "Fingerprint": "sample-vulnerable/Dockerfile:github-pat:6"
+  }
+]

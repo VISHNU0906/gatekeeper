@@ -1,0 +1,135 @@
+{
+  "version": "1.90.0",
+  "results": [
+    {
+      "check_id": "python.lang.security.audit.formatted-sql-query.formatted-sql-query",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 28, "col": 13},
+      "end": {"line": 28, "col": 62},
+      "extra": {
+        "message": "Detected a formatted string in a SQL statement. This could lead to SQL injection if variables in the query are user-controlled. Use parameterized queries instead.",
+        "severity": "ERROR",
+        "lines": "    query = \"SELECT * FROM users WHERE id = '%s'\" % user_id",
+        "metadata": {
+          "cwe": ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"],
+          "owasp": ["A03:2021 - Injection"],
+          "source": "https://semgrep.dev/r/python.lang.security.audit.formatted-sql-query"
+        }
+      }
+    },
+    {
+      "check_id": "python.lang.security.audit.dangerous-subprocess-use.dangerous-subprocess-use",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 37, "col": 11},
+      "end": {"line": 37, "col": 73},
+      "extra": {
+        "message": "Detected subprocess function with shell=True and a user-controlled argument. This is dangerous and can lead to OS command injection.",
+        "severity": "ERROR",
+        "lines": "    out = subprocess.check_output(\"ping -c 1 \" + host, shell=True)",
+        "metadata": {
+          "cwe": ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"],
+          "owasp": ["A03:2021 - Injection"],
+          "source": "https://semgrep.dev/r/python.lang.security.audit.dangerous-subprocess-use"
+        }
+      }
+    },
+    {
+      "check_id": "python.lang.security.audit.hardcoded-aws-key.hardcoded-aws-key",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 20, "col": 1},
+      "end": {"line": 20, "col": 64},
+      "extra": {
+        "message": "A hardcoded AWS access key was detected in source code. Store credentials in a secrets manager, not in code.",
+        "severity": "ERROR",
+        "lines": "AWS_SECRET_ACCESS_KEY = \"AKIAIOSFODNN7EXAMPLEKEYAKIAIOSFODNN7EXAMPLE\"",
+        "metadata": {
+          "cwe": ["CWE-798: Use of Hard-coded Credentials"],
+          "owasp": ["A07:2021 - Identification and Authentication Failures"],
+          "source": "https://semgrep.dev/r/python.lang.security.audit.hardcoded-aws-key"
+        }
+      }
+    },
+    {
+      "check_id": "python.requests.security.disabled-cert-validation.disabled-cert-validation",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 45, "col": 12},
+      "end": {"line": 45, "col": 49},
+      "extra": {
+        "message": "TLS certificate verification has been explicitly disabled (verify=False). This exposes the connection to machine-in-the-middle attacks.",
+        "severity": "WARNING",
+        "lines": "    return requests.get(url, verify=False).text",
+        "metadata": {
+          "cwe": ["CWE-295: Improper Certificate Validation"],
+          "owasp": ["A07:2021 - Identification and Authentication Failures"],
+          "source": "https://semgrep.dev/r/python.requests.security.disabled-cert-validation"
+        }
+      }
+    },
+    {
+      "check_id": "python.lang.security.audit.eval-detected.eval-detected",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 55, "col": 12},
+      "end": {"line": 55, "col": 26},
+      "extra": {
+        "message": "Detected the use of eval() on a potentially user-controlled value. This can lead to arbitrary code execution.",
+        "severity": "ERROR",
+        "lines": "    return eval(template)  # noqa: S307",
+        "metadata": {
+          "cwe": ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"],
+          "owasp": ["A03:2021 - Injection"],
+          "source": "https://semgrep.dev/r/python.lang.security.audit.eval-detected"
+        }
+      }
+    },
+    {
+      "check_id": "python.lang.security.insecure-hash-algorithm-md5.insecure-hash-algorithm-md5",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 50, "col": 12},
+      "end": {"line": 50, "col": 31},
+      "extra": {
+        "message": "Detected MD5, a broken hash algorithm. Use SHA-256 or stronger.",
+        "severity": "WARNING",
+        "lines": "    return hashlib.md5(data).hexdigest()",
+        "metadata": {
+          "cwe": ["CWE-327: Use of a Broken or Risky Cryptographic Algorithm"],
+          "owasp": ["A02:2021 - Cryptographic Failures"],
+          "source": "https://semgrep.dev/r/python.lang.security.insecure-hash-algorithm-md5"
+        }
+      }
+    },
+    {
+      "check_id": "python.flask.security.audit.app-run-param-config.avoid_app_run_with_bad_host",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 59, "col": 5},
+      "end": {"line": 59, "col": 45},
+      "extra": {
+        "message": "Running the Flask app with host 0.0.0.0 and debug=True exposes the Werkzeug debugger (RCE) on all interfaces.",
+        "severity": "WARNING",
+        "lines": "    app.run(host=\"0.0.0.0\", debug=True)",
+        "metadata": {
+          "cwe": ["CWE-489: Active Debug Code"],
+          "owasp": ["A05:2021 - Security Misconfiguration"],
+          "source": "https://semgrep.dev/r/python.flask.security.audit.app-run-param-config"
+        }
+      }
+    },
+    {
+      "check_id": "python.requests.best-practice.use-timeout.request-without-timeout",
+      "path": "sample-vulnerable/app.py",
+      "start": {"line": 45, "col": 12},
+      "end": {"line": 45, "col": 32},
+      "extra": {
+        "message": "requests call without a timeout can hang indefinitely. Add a timeout argument.",
+        "severity": "WARNING",
+        "lines": "    return requests.get(url, verify=False).text",
+        "metadata": {
+          "cwe": ["CWE-400: Uncontrolled Resource Consumption"],
+          "owasp": [],
+          "source": "https://semgrep.dev/r/python.requests.best-practice.use-timeout"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "paths": {"scanned": ["sample-vulnerable/app.py"]}
+}

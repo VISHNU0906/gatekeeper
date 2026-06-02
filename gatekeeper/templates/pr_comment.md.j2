@@ -1,0 +1,37 @@
+## {{ '✅ GATEKEEPER: gate passed' if gate_passed else '🚫 GATEKEEPER: gate failed' }}
+
+**Target:** `{{ target }}` · **Triage:** {{ triage_backend }} · _{{ generated }}_
+
+| Severity | Critical | High | Medium | Low | Info | New |
+|---|---|---|---|---|---|---|
+| Count | {{ severity_counts.get('Critical', 0) }} | {{ severity_counts.get('High', 0) }} | {{ severity_counts.get('Medium', 0) }} | {{ severity_counts.get('Low', 0) }} | {{ severity_counts.get('Info', 0) }} | **{{ new_count }}** |
+
+{{ total }} finding(s) after dedup ({{ dedup.merged }} merged from {{ dedup.raw }} raw across {{ tools|length }} scanners) · {{ fp_count }} flagged likely false-positive · {{ baseline.existing_count }} pre-existing · {{ baseline.fixed_count }} fixed.
+
+**Gate decision (exit {{ gate_exit }}):**
+{% for r in gate_reasons %}
+- {{ r }}
+{% endfor %}
+
+{% if new_count > 0 %}
+### New findings introduced by this change
+| Sev | Class | Location | Finding | Tools |
+|---|---|---|---|---|
+{% for f in findings %}{% if f.baseline_status == 'new' %}| {{ f.severity.label }} | `{{ f.cwe }}` | `{{ f.file }}{% if f.line %}:{{ f.line }}{% endif %}` | {{ f.message|truncate(110, true) }}{% if f.triage_false_positive %} _(likely FP)_{% endif %} | {{ f.merged_from|join(', ') }} |
+{% endif %}{% endfor %}
+{% else %}
+_No new findings versus the committed baseline._
+{% endif %}
+
+{% set top = findings|selectattr('baseline_status','equalto','new')|list %}
+{% if top %}
+<details><summary>Suggested fix for the top new finding</summary>
+
+**{{ top[0].cwe }} in `{{ top[0].file }}`** — {{ top[0].triage_explanation }}
+
+> **Fix:** {{ top[0].triage_fix }}
+
+</details>
+{% endif %}
+
+<sub>GATEKEEPER · SAST + SCA + secrets + IaC + container → normalized SARIF v2.1.0 · baseline-diffed · LLM-assisted triage. Full SARIF uploaded to the Security tab.</sub>

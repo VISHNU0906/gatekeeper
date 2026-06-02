@@ -1,0 +1,36 @@
+# Example: wire GATEKEEPER into a CI pipeline. Drop this in a consuming repo
+# (or use it as-is here to gate this repo's own sample-vulnerable directory).
+name: GATEKEEPER
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write   # required to upload SARIF to the Security tab
+  pull-requests: write     # required to post the PR comment
+
+jobs:
+  security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run GATEKEEPER
+        uses: ./                       # use VISHNU0906/gatekeeper@v1 from another repo
+        with:
+          path: ./sample-vulnerable
+          policy: gatekeeper-policy.yml
+          baseline: baseline.sarif      # remove on first run to seed a baseline
+          fail-on: high
+          comment-pr: true
+          upload-sarif: true
+
+      - name: Upload report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gatekeeper-report
+          path: gatekeeper-reports/

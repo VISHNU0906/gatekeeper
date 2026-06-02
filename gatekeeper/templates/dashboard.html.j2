@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GATEKEEPER report — {{ target }}</title>
+<style>
+  :root {
+    --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3;
+    --muted:#8b949e; --crit:#f85149; --high:#ff7b72; --med:#d29922;
+    --low:#58a6ff; --info:#8b949e; --ok:#3fb950; --new:#f85149;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; }
+  .wrap { max-width:1100px; margin:0 auto; padding:32px 20px; }
+  header { display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--border);
+    padding-bottom:16px; }
+  h1 { font-size:22px; margin:0; letter-spacing:.5px; }
+  h1 span { color:var(--muted); font-weight:400; font-size:14px; }
+  .gate { padding:6px 14px; border-radius:6px; font-weight:600; font-size:14px; }
+  .gate.pass { background:rgba(63,185,80,.15); color:var(--ok);
+    border:1px solid var(--ok); }
+  .gate.fail { background:rgba(248,81,73,.15); color:var(--crit);
+    border:1px solid var(--crit); }
+  .meta { color:var(--muted); font-size:13px; margin-top:6px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:12px; margin:24px 0; }
+  .card { background:var(--panel); border:1px solid var(--border);
+    border-radius:8px; padding:14px 16px; }
+  .card .n { font-size:28px; font-weight:700; }
+  .card .l { font-size:12px; color:var(--muted); text-transform:uppercase;
+    letter-spacing:.5px; }
+  .card.Critical .n { color:var(--crit); }
+  .card.High .n { color:var(--high); }
+  .card.Medium .n { color:var(--med); }
+  .card.Low .n { color:var(--low); }
+  .card.Info .n { color:var(--info); }
+  .panel { background:var(--panel); border:1px solid var(--border);
+    border-radius:8px; padding:16px 18px; margin:18px 0; }
+  .panel h2 { font-size:15px; margin:0 0 10px; }
+  .reasons li { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border);
+    vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:11px;
+    text-transform:uppercase; letter-spacing:.5px; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:10px;
+    font-size:11px; font-weight:600; }
+  .badge.Critical { background:rgba(248,81,73,.2); color:var(--crit); }
+  .badge.High { background:rgba(255,123,114,.2); color:var(--high); }
+  .badge.Medium { background:rgba(210,153,34,.2); color:var(--med); }
+  .badge.Low { background:rgba(88,166,255,.2); color:var(--low); }
+  .badge.Info { background:rgba(139,148,158,.2); color:var(--info); }
+  .tag { font-size:11px; padding:1px 6px; border:1px solid var(--border);
+    border-radius:4px; color:var(--muted); }
+  .tag.new { color:var(--new); border-color:var(--new); }
+  .tag.fp { color:var(--med); border-color:var(--med); }
+  code { background:#0d1117; padding:1px 5px; border-radius:4px;
+    font-family:Consolas,Monaco,monospace; font-size:12px; }
+  .loc { color:var(--muted); font-family:Consolas,Monaco,monospace; }
+  details summary { cursor:pointer; color:var(--low); }
+  .fix { color:var(--ok); }
+  .toolrow td { color:var(--muted); }
+  footer { color:var(--muted); font-size:12px; margin-top:30px;
+    border-top:1px solid var(--border); padding-top:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>GATEKEEPER <span>· {{ target }}</span></h1>
+      <div class="meta">Generated {{ generated }} · triage: {{ triage_backend }}</div>
+    </div>
+    <div class="gate {{ 'pass' if gate_passed else 'fail' }}">
+      {{ 'GATE PASS' if gate_passed else 'GATE FAIL' }} · exit {{ gate_exit }}
+    </div>
+  </header>
+
+  <div class="cards">
+    {% for sev in severity_order %}
+    <div class="card {{ sev }}">
+      <div class="n">{{ severity_counts.get(sev, 0) }}</div>
+      <div class="l">{{ sev }}</div>
+    </div>
+    {% endfor %}
+    <div class="card">
+      <div class="n">{{ new_count }}</div>
+      <div class="l">New vs baseline</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Gate decision</h2>
+    <ul class="reasons">
+      {% for r in gate_reasons %}<li>{{ r }}</li>{% endfor %}
+    </ul>
+    <div class="meta">
+      {{ total }} finding(s) after dedup · {{ dedup.merged }} merged from
+      {{ dedup.raw }} raw · {{ fp_count }} flagged likely false-positive ·
+      {{ baseline.existing_count }} pre-existing · {{ baseline.fixed_count }} fixed.
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Scanners</h2>
+    <table>
+      <tr><th>Tool</th><th>Source</th><th>Findings</th><th>Status</th></tr>
+      {% for t in tools %}
+      <tr class="toolrow">
+        <td>{{ t.tool }}</td>
+        <td>{{ 'real tool' if t.source == 'tool' else 'fixture (offline)' }}</td>
+        <td>{{ t.count }}</td>
+        <td>{{ t.error if t.error else ('on PATH' if t.available else 'not installed') }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <div class="panel">
+    <h2>Findings ({{ total }})</h2>
+    <table>
+      <tr>
+        <th>Sev</th><th>Class</th><th>Location</th><th>Finding</th>
+        <th>Tools</th><th>State</th>
+      </tr>
+      {% for f in findings %}
+      <tr>
+        <td><span class="badge {{ f.severity.label }}">{{ f.severity.label }}</span></td>
+        <td><code>{{ f.cwe }}</code></td>
+        <td class="loc">{{ f.file }}{% if f.line %}:{{ f.line }}{% endif %}</td>
+        <td>
+          <div>{{ f.message }}</div>
+          <details>
+            <summary>triage</summary>
+            <div class="meta">{{ f.triage_explanation }}</div>
+            <div class="fix">Fix: {{ f.triage_fix }}</div>
+            <div class="meta">Exploitability: {{ f.triage_exploitability }} ·
+              confidence {{ f.triage_confidence }}</div>
+            {% if f.snippet %}<div><code>{{ f.snippet }}</code></div>{% endif %}
+          </details>
+        </td>
+        <td>{% for t in f.merged_from %}<span class="tag">{{ t }}</span> {% endfor %}</td>
+        <td>
+          {% if f.baseline_status == 'new' %}<span class="tag new">NEW</span>{% else %}<span class="tag">existing</span>{% endif %}
+          {% if f.triage_false_positive %}<span class="tag fp">likely FP</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+
+  <footer>
+    GATEKEEPER · normalized SARIF v2.1.0 · baseline-diffed · policy-gated.
+    Findings shown are from real scanners where installed, otherwise
+    representative fixtures (offline mode).
+  </footer>
+</div>
+</body>
+</html>

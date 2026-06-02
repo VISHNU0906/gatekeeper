@@ -1,0 +1,90 @@
+{
+  "dependencies": [
+    {
+      "name": "flask",
+      "version": "0.12.2",
+      "vulns": [
+        {
+          "id": "PYSEC-2018-66",
+          "fix_versions": [
+            "0.12.3"
+          ],
+          "aliases": [
+            "CVE-2018-1000656",
+            "GHSA-562c-5r94-xh97"
+          ],
+          "description": "Flask before 0.12.3 has a denial of service vulnerability in the JSON parser when handling large or specially crafted requests."
+        }
+      ]
+    },
+    {
+      "name": "requests",
+      "version": "2.19.1",
+      "vulns": [
+        {
+          "id": "PYSEC-2018-28",
+          "fix_versions": [
+            "2.20.0"
+          ],
+          "aliases": [
+            "CVE-2018-18074",
+            "GHSA-x84v-xcm2-53pg"
+          ],
+          "description": "The requests package before 2.20.0 sends an HTTP Authorization header to an http URI upon receiving a same-hostname https-to-http redirect, exposing credentials."
+        }
+      ]
+    },
+    {
+      "name": "PyYAML",
+      "version": "3.13",
+      "vulns": [
+        {
+          "id": "PYSEC-2020-176",
+          "fix_versions": [
+            "5.3.1"
+          ],
+          "aliases": [
+            "CVE-2020-1747",
+            "GHSA-6757-jp84-gxfx"
+          ],
+          "description": "PyYAML before 5.3.1 allows arbitrary code execution when yaml.load() is used on untrusted input due to the FullLoader/Loader not preventing the instantiation of arbitrary Python objects."
+        }
+      ]
+    },
+    {
+      "name": "Jinja2",
+      "version": "2.10",
+      "vulns": [
+        {
+          "id": "PYSEC-2019-217",
+          "fix_versions": [
+            "2.10.1"
+          ],
+          "aliases": [
+            "CVE-2019-10906",
+            "GHSA-462w-v97r-4m45"
+          ],
+          "description": "Jinja2 before 2.10.1 has a sandbox escape via the str.format_map method."
+        }
+      ]
+    },
+    {
+      "name": "urllib3",
+      "version": "1.24.1",
+      "vulns": [
+        {
+          "id": "PYSEC-2019-133",
+          "fix_versions": [
+            "1.24.2"
+          ],
+          "aliases": [
+            "CVE-2019-11324",
+            "GHSA-mh33-7rrq-662w"
+          ],
+          "description": "urllib3 before 1.24.2 mishandles certificate verification against the wrong host in certain configurations."
+        }
+      ]
+    }
+  ],
+  "fixes": []
+}

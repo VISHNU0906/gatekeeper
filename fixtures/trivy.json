@@ -1,0 +1,52 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-06-02T12:00:00Z",
+  "ArtifactName": "sample-vulnerable",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "sample-vulnerable/Dockerfile (debian 10.3)",
+      "Class": "os-pkgs",
+      "Type": "debian",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2021-3711",
+          "PkgName": "libssl1.1",
+          "InstalledVersion": "1.1.1d-0+deb10u3",
+          "FixedVersion": "1.1.1d-0+deb10u7",
+          "Severity": "CRITICAL",
+          "Title": "openssl: SM2 Decryption Buffer Overflow",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2021-3711",
+          "CweIDs": ["CWE-787"]
+        },
+        {
+          "VulnerabilityID": "CVE-2022-1271",
+          "PkgName": "gzip",
+          "InstalledVersion": "1.9-3",
+          "FixedVersion": "1.9-3+deb10u1",
+          "Severity": "HIGH",
+          "Title": "gzip: arbitrary file write via zgrep",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2022-1271",
+          "CweIDs": ["CWE-22"]
+        }
+      ]
+    },
+    {
+      "Target": "python-pkg",
+      "Class": "lang-pkgs",
+      "Type": "python-pkg",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2020-1747",
+          "PkgName": "PyYAML",
+          "InstalledVersion": "3.13",
+          "FixedVersion": "5.3.1",
+          "Severity": "CRITICAL",
+          "Title": "PyYAML: arbitrary code execution via full_load / load",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2020-1747",
+          "CweIDs": ["CWE-502"]
+        }
+      ]
+    }
+  ]
+}

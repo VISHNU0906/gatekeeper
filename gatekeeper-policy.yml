@@ -1,0 +1,19 @@
+# GATEKEEPER policy. Commit this at your repo root and point the CLI/Action at
+# it with --policy gatekeeper-policy.yml.
+
+policy:
+  # Minimum severity that FAILS the build. May also be a list, e.g.
+  #   fail_on: [critical, high]   # (the lowest in the list is the threshold)
+  fail_on: high
+
+  # Gate only on findings NEW relative to the committed baseline.sarif.
+  # Pre-existing technical debt does not block every PR; only regressions do.
+  # (Has no effect until a baseline is supplied via --baseline.)
+  new_only: true
+
+  # Drop findings that triage marked as likely false positives before gating,
+  # so noise doesn't fail builds.
+  ignore_false_positives: true
+
+  # Optional hard cap on the number of gating findings (null = no cap).
+  max_findings: null
