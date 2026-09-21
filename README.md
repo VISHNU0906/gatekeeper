@@ -2,7 +2,6 @@
 
 **A CI/CD security gate that aggregates SAST, dependency, secret, IaC, and container scanners into one normalized SARIF report, dedupes and triages the findings, only fails the build on _new_ issues, and posts the result as a PR comment.**
 
-[![tests](https://img.shields.io/badge/tests-50%20passing-brightgreen)](#testing) [![SARIF](https://img.shields.io/badge/output-SARIF%202.1.0-blue)](#why-sarif) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ---
 
@@ -15,9 +14,9 @@ gatekeeper scan ./sample-vulnerable      # scans the seeded vulnerable repo
 # -> exits 1 because the gate failed (new high/critical findings present)
 ```
 
-That's it. **No scanners need to be installed, no API keys, no network.** GATEKEEPER detects each real scanner on your `PATH` and runs it; if a scanner isn't installed it transparently falls back to a representative fixture so the whole pipeline still runs and is fully testable offline. (Install the real scanners — `semgrep`, `pip-audit`, `gitleaks`, `trivy`, `checkov` — and it uses them automatically; the bundled `Dockerfile` ships all five.)
+That's it. **No scanners need to be installed, no API keys, no network.** GATEKEEPER detects each real scanner on your `PATH` and runs it; if a scanner isn't installed it transparently falls back to a representative fixture so the whole pipeline still runs and is fully testable offline. (Install the real scanners :  `semgrep`, `pip-audit`, `gitleaks`, `trivy`, `checkov` :  and it uses them automatically; the bundled `Dockerfile` ships all five.)
 
-> Install **editable** (`pip install -e .`) as shown — the offline fixtures load from the repo-root `fixtures/` directory relative to the source tree, so an editable install (what the CLI, Docker image, and Action all use) finds them.
+> Install **editable** (`pip install -e .`) as shown :  the offline fixtures load from the repo-root `fixtures/` directory relative to the source tree, so an editable install (what the CLI, Docker image, and Action all use) finds them.
 
 ---
 
@@ -44,12 +43,12 @@ That's it. **No scanners need to be installed, no API keys, no network.** GATEKE
 
 ---
 
-## Detection efficacy — the four ideas this project is about
+## Detection efficacy :  the four ideas this project is about
 
-- **Precision vs recall.** Recall is "did we catch the real issues"; precision is "of what we flagged, how much was real". Running *more* scanners raises recall but floods you with duplicates and noise, which destroys precision — so aggregation is only useful if you also dedup and triage.
+- **Precision vs recall.** Recall is "did we catch the real issues"; precision is "of what we flagged, how much was real". Running *more* scanners raises recall but floods you with duplicates and noise, which destroys precision :  so aggregation is only useful if you also dedup and triage.
 - **Why aggregate + dedup.** Different scanners find different things and frequently flag the *same* weakness. GATEKEEPER normalizes every tool's rule id onto a shared **CWE class**, so the same hardcoded key reported by both gitleaks and Semgrep at the same line collapses into **one** finding (with both tools credited) instead of double-counting.
-- **Baseline-diffing.** A repo with 400 known issues shouldn't block every PR forever. GATEKEEPER diffs against a committed baseline and, by default, only fails on findings that are **new** — so you gate regressions, not legacy debt. Crucially the baseline identity is **line-independent** (a content fingerprint, not a line number), so inserting code above a finding doesn't make it look "new".
-- **SARIF as the common format.** [SARIF 2.1.0](https://sarifweb.azurewebsites.net/) is the OASIS standard every modern scanner and GitHub's Security tab speak. By normalizing everything to SARIF, GATEKEEPER's output drops straight into the Security tab and any SARIF-aware tooling — and LLM triage lets you shift the false-positive / false-negative tradeoff without changing that interchange format.
+- **Baseline-diffing.** A repo with 400 known issues shouldn't block every PR forever. GATEKEEPER diffs against a committed baseline and, by default, only fails on findings that are **new** :  so you gate regressions, not legacy debt. Crucially the baseline identity is **line-independent** (a content fingerprint, not a line number), so inserting code above a finding doesn't make it look "new".
+- **SARIF as the common format.** [SARIF 2.1.0](https://sarifweb.azurewebsites.net/) is the OASIS standard every modern scanner and GitHub's Security tab speak. By normalizing everything to SARIF, GATEKEEPER's output drops straight into the Security tab and any SARIF-aware tooling :  and LLM triage lets you shift the false-positive / false-negative tradeoff without changing that interchange format.
 
 ---
 
@@ -73,9 +72,9 @@ That's it. **No scanners need to be installed, no API keys, no network.** GATEKE
   GATE FAIL  (exit 1)
 ```
 
-**PR comment** (excerpt — note the cross-tool merge on the AWS key):
+**PR comment** (excerpt :  note the cross-tool merge on the AWS key):
 
-> ## 🚫 GATEKEEPER: gate failed
+> ##  GATEKEEPER: gate failed
 >
 > | Severity | Critical | High | Medium | Low | Info | New |
 > |---|---|---|---|---|---|---|
@@ -85,7 +84,7 @@ That's it. **No scanners need to be installed, no API keys, no network.** GATEKE
 > | Sev | Class | Location | Finding | Tools |
 > |---|---|---|---|---|
 > | Critical | `CWE-798` | `app.py:20` | Hardcoded AWS access key detected. | **gitleaks, semgrep** |
-> | Critical | `CWE-502` | `Dockerfile` | CVE-2020-1747 in PyYAML 3.13 — RCE via yaml.load. | trivy |
+> | Critical | `CWE-502` | `Dockerfile` | CVE-2020-1747 in PyYAML 3.13 :  RCE via yaml.load. | trivy |
 > | High | `CWE-89` | `app.py:28` | Formatted string in a SQL statement (SQL injection). | semgrep |
 
 The HTML dashboard (`gatekeeper-reports/gatekeeper-report.html`) renders the same data with severity cards, the gate decision, per-scanner provenance, and expandable triage (explanation + fix) for every finding.
@@ -165,7 +164,7 @@ policy:
 
 ### LLM triage
 
-By default triage uses a **deterministic, offline heuristic** (`MockTriager`) that encodes real per-CWE remediation guidance and a corroboration-based false-positive rule — no key, reproducible, used in tests. To use a real model, set `GATEKEEPER_LLM_API_KEY` (OpenAI-compatible; override `GATEKEEPER_LLM_BASE_URL` / `GATEKEEPER_LLM_MODEL`) and pass `--llm`. If the key is absent or a call fails, GATEKEEPER silently falls back to the mock so the gate never breaks on a flaky network.
+By default triage uses a **deterministic, offline heuristic** (`MockTriager`) that encodes real per-CWE remediation guidance and a corroboration-based false-positive rule :  no key, reproducible, used in tests. To use a real model, set `GATEKEEPER_LLM_API_KEY` (OpenAI-compatible; override `GATEKEEPER_LLM_BASE_URL` / `GATEKEEPER_LLM_MODEL`) and pass `--llm`. If the key is absent or a call fails, GATEKEEPER silently falls back to the mock so the gate never breaks on a flaky network.
 
 ---
 
@@ -191,12 +190,12 @@ make test        # or: python -m pytest -q
 ```
 
 Coverage of the load-bearing logic:
-- **normalization** — each adapter parses its native fixture; CWE axis resolves correctly.
-- **dedup** — proved in *both* directions: a genuine cross-tool duplicate merges to one (with both tools credited), while five distinct vulnerable dependencies do **not** collapse.
-- **baseline-diff** — new / existing / fixed classification, plus the line-drift test (a finding that moves lines stays `existing`, not `new`).
-- **policy** — exit codes for every gate path (threshold, new-only, FP suppression, max-findings).
-- **SARIF** — emitted logs validate against the vendored official OASIS 2.1.0 JSON schema.
-- **end-to-end** — `gatekeeper scan` via `CliRunner`, asserting exit codes and that valid SARIF + HTML + PR comment are written.
+- **normalization** :  each adapter parses its native fixture; CWE axis resolves correctly.
+- **dedup** :  proved in *both* directions: a genuine cross-tool duplicate merges to one (with both tools credited), while five distinct vulnerable dependencies do **not** collapse.
+- **baseline-diff** :  new / existing / fixed classification, plus the line-drift test (a finding that moves lines stays `existing`, not `new`).
+- **policy** :  exit codes for every gate path (threshold, new-only, FP suppression, max-findings).
+- **SARIF** :  emitted logs validate against the vendored official OASIS 2.1.0 JSON schema.
+- **end-to-end** :  `gatekeeper scan` via `CliRunner`, asserting exit codes and that valid SARIF + HTML + PR comment are written.
 
 ---
 
@@ -225,7 +224,7 @@ action.yml         composite GitHub Action
 ## Roadmap
 
 - More engines: Bandit, Grype, trufflehog, tfsec (additive, same `Adapter` contract).
-- Cross-tool **CVE-alias** normalization so the same CVE from pip-audit and Trivy merges (today they stay separate by design — different identifiers).
+- Cross-tool **CVE-alias** normalization so the same CVE from pip-audit and Trivy merges (today they stay separate by design :  different identifiers).
 - Multi-model **voting** triage (agreement across models raises confidence).
 - SBOM (CycloneDX) ingestion and VEX-style suppression files.
 - A hosted dashboard and trend lines (findings over time, MTTR per class).
@@ -235,4 +234,4 @@ action.yml         composite GitHub Action
 
 ## License
 
-MIT © 2026 Vishnu Kosuri. The `sample-vulnerable/` directory is intentionally insecure — **do not deploy it.**
+MIT © 2026 Vishnu Kosuri. The `sample-vulnerable/` directory is intentionally insecure :  **do not deploy it.**
